@@ -1,0 +1,115 @@
+﻿@model CropManagementSystem.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="text-center mb-5">
+    <h1 class="display-4">Crop Management System</h1>
+    <p class="lead">Intelligent analysis of your agricultural yields</p>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100 border-primary">
+            <div class="card-header text-white bg-primary">
+                <h5 class="card-title mb-0">General Statistics</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text fs-5">🌱 Crops: <strong>@Model.TotalCrops</strong></p>
+                <p class="card-text fs-5">🏷️ Varieties: <strong>@Model.TotalVarieties</strong></p>
+                <p class="card-text fs-5">⚖️ Total Yield: <strong>@Model.TotalYieldKg kg</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100 border-success">
+            <div class="card-header text-white bg-success">
+                <h5 class="card-title mb-0">Most Effective Variety</h5>
+            </div>
+            <div class="card-body text-center">
+                @if (!string.IsNullOrEmpty(Model.TopVarietyName))
+                {
+                    <h3 class="text-success mt-3">@Model.TopVarietyName</h3>
+                    <p class="fs-4"><strong>@Model.TopYieldPerSqM</strong> kg/sq.m.</p>
+                }
+                else
+                {
+                    <p class="text-muted mt-4">Not enough yield data.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100 border-warning">
+            <div class="card-header text-dark bg-warning">
+                <h5 class="card-title mb-0">Current Season: @Model.CurrentSeason</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Suitable for planting now:</strong></p>
+                @if (Model.RecommendedVarieties.Any())
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var variety in Model.RecommendedVarieties)
+                        {
+                            <li class="list-group-item bg-transparent">✅ @variety</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted">No varieties registered for this season.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="card-title mb-0">Yield Distribution by Variety (kg)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="yieldChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var ctx = document.getElementById('yieldChart').getContext('2d');
+
+        
+        var chartLabels = @Html.Raw(Json.Serialize(Model.ChartLabels));
+        var chartValues = @Html.Raw(Json.Serialize(Model.ChartValues));
+
+        var yieldChart = new Chart(ctx, {
+            type: 'bar', 
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Total Yield (kg)',
+                    data: chartValues,
+                    backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+</script>
